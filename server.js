@@ -1,4 +1,3 @@
-// server.js
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -10,6 +9,7 @@ import mongoose from 'mongoose';
 import path from "path";
 import http from "http";
 import { Server } from "socket.io";
+import bodyParser from "body-parser"; // You missed this in HEAD
 
 import authRoutes from './routes/authRoutes.js'
 import adminRoutes from './routes/adminRoutes.js'
@@ -17,22 +17,19 @@ import assistantRoutes from './routes/assistant.js';
 import User from './models/User.js';
 import Assistant from './models/Assistant.js';
 import Customer from './models/Customer.js';
-import Message from './models/Message.js'; // ADD this to persist messages
+import Message from './models/Message.js'; // For message persistence
 
-// Initialize Express app and HTTP server
 const app = express();
 const server = http.createServer(app);
 
-// ✅ FIXED: Correct Socket.io usage
+// ✅ Socket.io configuration
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3000", // frontend port
+    origin: "http://localhost:3000", // or your frontend prod domain
     methods: ["GET", "POST"]
   }
 });
 
-<<<<<<< HEAD
-// ✅ Socket.io logic
 let onlineUsers = {};
 
 io.on("connection", (socket) => {
@@ -69,7 +66,12 @@ io.on("connection", (socket) => {
 });
 
 // ✅ Middleware
-app.use(cors());
+app.use(cors({
+  origin: 'https://personalassistance.netlify.app',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true
+}));
+app.use(bodyParser.json());
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
 
@@ -77,46 +79,12 @@ app.use("/uploads", express.static("uploads"));
 app.use('/user', authRoutes);
 app.use('/admin', adminRoutes);
 app.use('/api/assistants', assistantRoutes);
-=======
-// Configure middleware
-app.use(cors({
-  origin: 'https://personalassistance.netlify.app',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true // only if you're using cookies or auth headers
-}));
-app.use(bodyParser.json());
-
-// Connect to MongoDB
-mongoose.connect("mongodb+srv://vijayp8477:Vijay@1234@cluster0.zwwsk.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0", {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('MongoDB connected'))
-.catch(err => console.error('MongoDB connection error:', err));
->>>>>>> fecea6a9cf5698936d7cec4165c5e47e3ab9c487
 
 // ✅ MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
-// ✅ Start server (IMPORTANT: use `server`, not `app`)
+// ✅ Start the server
 const PORT = process.env.PORT || 5000;
-<<<<<<< HEAD
 server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-=======
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
-
-
-/*
-echo "# PA_Backend_" >> README.md
-git init
-git add README.md
-git commit -m "first commit"
-git branch -M main
-git remote add origin https://github.com/VIjayPawar09/PA_Backend_.git
-git push -u origin main
-
-*/
->>>>>>> fecea6a9cf5698936d7cec4165c5e47e3ab9c487
