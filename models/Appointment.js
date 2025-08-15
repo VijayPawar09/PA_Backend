@@ -5,6 +5,10 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  assistantId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
   hours: {
     type: Number,
     required: true,
@@ -29,6 +33,11 @@ const appointmentSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true,
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'confirmed', 'in-progress', 'completed', 'cancelled'],
+    default: 'pending'
   },
   dateBooked: {
     type: Date,

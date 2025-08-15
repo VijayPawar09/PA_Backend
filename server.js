@@ -1,24 +1,24 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import express from 'express';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import cors from 'cors';
-import mongoose from 'mongoose';
+import express from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import cors from "cors";
+import mongoose from "mongoose";
 import path from "path";
 import http from "http";
 import { Server } from "socket.io";
-import bodyParser from "body-parser"; // You missed this in HEAD
+// Removed bodyParser import as it's deprecated
 
-import authRoutes from './routes/authRoutes.js'
-import adminRoutes from './routes/adminRoutes.js'
-import assistantRoutes from './routes/assistant.js';
-import User from './models/User.js';
-import Assistant from './models/Assistant.js';
-import Customer from './models/Customer.js';
-import Message from './models/Message.js'; // For message persistence
-import appointmentRoutes from './routes/appointmentRoutes.js'
+import authRoutes from "./routes/authRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import assistantRoutes from "./routes/assistant.js";
+import User from "./models/User.js";
+import Assistant from "./models/Assistant.js";
+import Customer from "./models/Customer.js";
+import Message from "./models/Message.js"; // For message persistence
+import appointmentRoutes from "./routes/appointmentRoutes.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -27,14 +27,16 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: "http://localhost:5173", // or your frontend prod domain
-    methods: ["GET", "POST"]
-  }
+    methods: ["GET", "POST"],
+  },
 });
-app.use(cors({
-  origin: 'http://localhost:5173', // React Vite dev server
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173", // React Vite dev server
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 
 let onlineUsers = {};
 
@@ -55,7 +57,7 @@ io.on("connection", (socket) => {
       io.to(receiverSocket).emit("receiveMessage", {
         senderId,
         content,
-        timestamp: new Date()
+        timestamp: new Date(),
       });
     }
   });
@@ -71,27 +73,31 @@ io.on("connection", (socket) => {
   });
 });
 
-// // ✅ Middleware
-// app.use(cors({
-//   origin: 'https://personalassistance.netlify.app',
-//   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-//   credentials: true
-// }));
-app.use(bodyParser.json());
+// ✅ Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static("uploads"));
 
+// ✅ Health Check Route
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "Server is running",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // ✅ Routes
-app.use('/user', authRoutes);
-app.use('/admin', adminRoutes);
-app.use('/api/assistants', assistantRoutes);
+app.use("/user", authRoutes);
+app.use("/admin", adminRoutes);
+app.use("/api/assistants", assistantRoutes);
 app.use("/api/appointments", appointmentRoutes);
 
-
 // ✅ MongoDB Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('MongoDB connected'))
-  .catch(err => console.error('MongoDB connection error:', err));
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB connected"))
+  .catch((err) => console.error("MongoDB connection error:", err));
 
 // ✅ Start the server
 const PORT = process.env.PORT || 5000;

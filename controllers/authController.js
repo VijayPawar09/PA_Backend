@@ -12,7 +12,10 @@ const generateToken = (user) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password, MobileNumber, role, profilePhoto} = req.body;
+    const { name, email, password, MobileNumber, role } = req.body;
+    
+    // Get the uploaded file path if it exists
+    const profilePhoto = req.file ? req.file.filename : null;
 
     // Check if email, name, or mobile number already exists
     const existingUser = await User.findOne({ $or: [{ email }, { name }, { MobileNumber }] });
